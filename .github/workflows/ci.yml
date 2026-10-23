@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build et tests (${{ matrix.nom }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nom: RelWithDebInfo
+            cxxflags: ""
+          - nom: ASan + UBSan
+            cxxflags: "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined"
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: school_test
+          POSTGRES_USER: school
+          # Conteneur éphémère de CI, accessible seulement depuis le runner : aucun mot de passe.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U school -d school_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PG_DB_HOST: localhost
+      PG_DB_PORT: "5432"
+      PG_DB_NAME: school_test
+      PG_DB_USER: school
+      SCHOOL_REQUIRE_DB: "1"   # les tests d'intégration échouent (au lieu d'être ignorés) si la base manque
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Dépendances (libpq, libsodium, client psql)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpq-dev libsodium-dev postgresql-client
+          dpkg-query -W -f='${Package} ${Version}\n' libpq-dev libsodium-dev
+
+      - name: Configuration CMake
+        run: >-
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DSCHOOL_WARNINGS_AS_ERRORS=ON
+          -DCMAKE_CXX_FLAGS="${{ matrix.cxxflags }}"
+
+      - name: Compilation
+        run: cmake --build build -j "$(nproc)"
+
+      - name: Tests unitaires, d'intégration et de bout en bout
+        run: ctest --test-dir build --output-on-failure
