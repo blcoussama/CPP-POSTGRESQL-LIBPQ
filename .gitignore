@@ -1,54 +1,35 @@
-# Prerequisites
-*.d
+# Builds CMake
+build/
+build-*/
+cmake-build-*/
+out/
+CMakeUserPresets.json
+compile_commands.json
 
-# Compiled Object files
-*.slo
-*.lo
+# Fichiers objets et binaires
 *.o
 *.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Compiled Dynamic libraries
+*.a
+*.lib
 *.so
 *.dylib
 *.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
 *.exe
 *.out
 *.app
 
-# Visual Studio Files
+# Visual Studio / IDE
 .vs/
 .vscode/
 .idea/
-*.vcxproj*
-*.sln
-
-# Windows Installer Files
-Thumbs.db
-ehthumbs.db
-
-# Build directories (these may vary based on your setup)
-bin/
-obj/
+*.user
+*.suo
+*.sdf
+*.opensdf
+x64/
 Debug/
 Release/
 
-# PostgreSQL config or credentials files (if they exist)
-*.env
-*.pgsql
-
+# Configuration locale (jamais versionnée)
+.env
+.env.*
