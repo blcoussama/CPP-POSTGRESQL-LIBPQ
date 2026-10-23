@@ -1,0 +1,28 @@
+# Base PostgreSQL locale pour school_cli.
+# Au premier démarrage, le schéma puis les données de démonstration (fictives) sont chargés.
+#
+#   export PG_DB_PASSWORD='un-mot-de-passe-local'
+#   docker compose up -d
+#
+# Le port est publié sur 127.0.0.1 uniquement (5433 par défaut, modifiable avec PG_DB_PORT).
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${PG_DB_NAME:-school}
+      POSTGRES_USER: ${PG_DB_USER:-school}
+      POSTGRES_PASSWORD: ${PG_DB_PASSWORD:?Définissez PG_DB_PASSWORD avant docker compose up}
+    ports:
+      - "127.0.0.1:${PG_DB_PORT:-5433}:5432"
+    volumes:
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/seed_demo.sql:/docker-entrypoint-initdb.d/02-seed_demo.sql:ro
+      - school-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  school-pgdata:
