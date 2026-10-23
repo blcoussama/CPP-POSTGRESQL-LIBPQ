@@ -33,3 +33,4 @@ Release/
 # Configuration locale (jamais versionnée)
 .env
 .env.*
+!.env.example
